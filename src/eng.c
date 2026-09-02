@@ -4,6 +4,8 @@
 col_t *vga = VRAM_A;
 size_t vga_len = SCREEN_WIDTH * SCREEN_HEIGHT;
 
+kbuf_t keys;
+
 int tick = 1;
 
 void main(void)
@@ -19,11 +21,24 @@ void main(void)
 	for (int i = 0; i < vga_len; i++)
 		vga[i] = RGB15(5, 5, 5);
 
+	keysSetRepeat(12, 4);
+
 	setup();
 
 	for (;;) {
 		swiWaitForVBlank();
+
+		scanKeys();
+		keys = keysDownRepeat();
+
 		loop();
+
 		tick++;
 	}
+}
+
+int rnd(int n)
+{
+	srand(time(NULL));
+	return rand() % n;
 }

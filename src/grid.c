@@ -1,3 +1,4 @@
+#include "game.h"
 #include "grid.h"
 #include "pieces.h"
 
@@ -39,4 +40,37 @@ void render_grid(void)
 		for (int c = 0; c < GW; c++)
 			if (grid[c + r * GW] != VOID)
 				fill_cell(c, r);
+}
+
+void scroll_grid(void)
+{
+	bool cleared;
+
+	do {
+		cleared = false;
+
+		for (int r = 0; r < GH; r++) {
+			bool full = true;
+
+			for (int c = 0; c < GW; c++)
+				if (grid[c + r * GW] == VOID) {
+					full = false;
+					break;
+				}
+
+			if (full) {
+				score += 100;
+				cleared = true;
+
+				for (int c = 0; c < GW; c++)
+					grid[c + r * GW] = VOID;
+
+				for (int i = r - 1; i >= 0; i--)
+					for (int c = 0; c < GW; c++)
+						grid[c + (i + 1) * GW] = grid[c + i * GW];
+
+				r--;
+			}
+		}
+	} while (cleared);
 }
