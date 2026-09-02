@@ -9,7 +9,6 @@ static int score = 0;
 void setup(void)
 {
 	clear_grid();
-	render_grid();
 }
 
 void loop(void)
@@ -19,4 +18,10 @@ void loop(void)
 	if (tick % GAME_TICK_LEN == 0) {
 		score++;
 	}
+
+	put_piece(T, (tick / 50) % 4, 1, 1);
+
+	render_grid();
+
+	remove_piece(T, (tick / 50) % 4, 1, 1);
 }

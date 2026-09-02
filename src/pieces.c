@@ -1,5 +1,6 @@
 #include <nds.h>
 #include "pieces.h"
+#include "grid.h"
 
 col_t pcol[PN + 1] = {
 	RGB15(31, 0, 0),
@@ -56,3 +57,27 @@ piece_t ptype[PN] = {
 		{ {1,0}, {1,1}, {1,2}, {1,3} },
 	},
 };
+
+void put_piece(enum piece id, int rotation, int c, int r)
+{
+	int x, y;
+	for (int i = 0; i < 4; i++) {
+		struct i3 off = ptype[id][rotation][i];
+		x = c + off.x;
+		y = r + off.y;
+
+		grid[x + y * GW] = id;
+	}
+}
+
+void remove_piece(enum piece id, int rotation, int c, int r)
+{
+	int x, y;
+	for (int i = 0; i < 4; i++) {
+		struct i3 off = ptype[id][rotation][i];
+		x = c + off.x;
+		y = r + off.y;
+
+		grid[x + y * GW] = VOID;
+	}
+}

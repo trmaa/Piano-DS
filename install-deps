@@ -65,3 +65,5 @@ pacman -Syu
 
 pacman -S make
 pacman -S nds-dev
+
+echo 'Now run "$ source ~/.bashrc"'

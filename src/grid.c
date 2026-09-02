@@ -12,9 +12,21 @@ void clear_grid(void)
 {
 	for (int i = 0; i < GL; i++)
 		grid[i] = VOID;
+}
 
-	for (int i = 0; i < PN; i++)
-		grid[i] = i;
+static void
+fill_cell(int c, int r)
+{
+	col_t col = pcol[grid[c + r * GW]];
+
+	size_t t = top + CS * r;
+	size_t b = t + CS;
+	size_t l = left + CS * c;
+	size_t s = l + CS;
+
+	for (size_t j = t; j < b; j++)
+		for (size_t i = l; i < s; i++)
+			vga[i + j * SCREEN_WIDTH] = col;
 }
 
 void render_grid(void)
@@ -23,8 +35,8 @@ void render_grid(void)
 		for (size_t i = left; i < right; i++)
 			vga[i + j * SCREEN_WIDTH] = 0;
 
-	for (int r = 0; r < GH; r++) {
-	for (int c = 0; c < GH; c++) {
-	}
-	}
+	for (int r = 0; r < GH; r++)
+		for (int c = 0; c < GW; c++)
+			if (grid[c + r * GW] != VOID)
+				fill_cell(c, r);
 }

@@ -8,5 +8,3 @@
 #define CS 8
 
 extern enum piece grid[GL];
-
-void clear_grid(void);
