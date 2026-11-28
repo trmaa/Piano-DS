@@ -1,5 +1,5 @@
 CFLAGS := -std=gnu11 -mcpu=arm946e-s -marm
-CFLAGS += -O2 -Wall -Wextra -Wpedantic
+CFLAGS += -w
 CFLAGS += -Wno-implicit-int
 CFLAGS += -Wno-implicit-function-declaration
 CFLAGS += -Wno-main
@@ -18,15 +18,15 @@ src = $(wildcard src/*.c)
 obj = $(src:src/%.c=obj/%.o)
 d = $(src:src/%.c=obj/%.d)
 
-elf = tetris.elf
-out = tetris.nds
+elf = piano.elf
+out = piano.nds
 
 LIBS := -lnds9 -lfat -lcalico_ds9
 LIBDIRS := $(DEVKITPRO)/libnds $(DEVKITPRO)/calico
 
 include $(DEVKITARM)/ds_rules
 
-.PHONY: all clean run
+.PHONY: all clean run install
 
 all: $(out)
 
@@ -46,6 +46,11 @@ obj:
 	@mkdir -p $@
 
 -include $(d)
+
+install: $(out)
+	mount /dev/sdb1 sd
+	cp $^ sd
+	umount sd
 
 run: $(out)
 	./emu -f $< >/dev/null

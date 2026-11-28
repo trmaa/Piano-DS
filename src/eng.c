@@ -1,6 +1,8 @@
 #include <nds.h>
 #include "eng.h"
 
+int beep[4];
+
 col_t *vga = VRAM_A;
 size_t vga_len = SCREEN_WIDTH * SCREEN_HEIGHT;
 
@@ -8,7 +10,8 @@ kbuf_t keys;
 
 int tick = 1;
 
-void main(void)
+void
+main(void)
 {
 	videoSetModeSub(MODE_0_2D | DISPLAY_BG0_ACTIVE);
 	vramSetBankC(VRAM_C_SUB_BG);
@@ -19,9 +22,14 @@ void main(void)
 	vramSetBankA(VRAM_A_LCD);
 
 	for (int i = 0; i < vga_len; i++)
-		vga[i] = RGB15(5, 5, 5);
+		vga[i] = RGB15(0, 0, 0);
 
-	keysSetRepeat(12, 4);
+	soundEnable();
+	soundSetMixerVolume(127);
+
+	for (int i = 0; i < 4; i++) {
+		beep[i] = soundPlayPSG(DutyCycle_50, 262 * 8, 0, 64);
+	}
 
 	setup();
 
@@ -29,7 +37,7 @@ void main(void)
 		swiWaitForVBlank();
 
 		scanKeys();
-		keys = keysDownRepeat();
+		keys = keysHeld();
 
 		loop();
 
@@ -41,4 +49,19 @@ int rnd(int n)
 {
 	srand(time(NULL));
 	return rand() % n;
+}
+
+pull(key)
+{
+	static kbuf_t oldk = 0;
+
+	if ((keys & key) && !(oldk & key)) {
+		oldk |= key;
+		return true;
+	}
+
+	if (!(keys & key))
+		oldk &= ~key;
+
+	return false;
 }
