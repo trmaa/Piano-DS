@@ -10,9 +10,9 @@
  *	L	-> Accidental note (if possible: sharpens, if not: flattens).
  *	R	-> Octave.
  *	Left	-> C.
- *	Down	-> D.
+ *	Right	-> D.
  *	Up	-> E.
- *	Right	-> F.
+ *	Down	-> F.
  *	Y	-> G.
  *	A	-> A.
  *	B	-> B.
@@ -48,20 +48,22 @@ enum key_type {
 
 uint32_t keyb = 0;
 
-#define scales_len 4
+#define scales_len 5
 
 char *scale_names[] = {
 	"1. G major / E minor.",
 	"2. D major / B minor.",
 	"3. C major / A minor.",
-	"4. F major / D minor."
+	"4. F major / D minor.",
+	"5. E arab."
 };
 
 scale_t scales[] = {
 	"nononsononon",
 	"sononsononon",
 	"nononnononon",
-	"nononnononof"
+	"nononnononof",
+	"nosonnosonon"
 };
 
 // enum key_type[12]
@@ -89,7 +91,7 @@ loop(void)
 void
 setup(void)
 {
-	draw_menu();
+	return;
 }
 
 void
@@ -99,9 +101,9 @@ handle_music(void)
 	uint32_t out = 0;
 
 	buf |= (!!(keys & KEY_LEFT)) << 0;
-	buf |= (!!(keys & KEY_DOWN)) << 2;
+	buf |= (!!(keys & KEY_RIGHT)) << 2;
 	buf |= (!!(keys & KEY_UP)) << 4;
-	buf |= (!!(keys & KEY_RIGHT)) << 5;
+	buf |= (!!(keys & KEY_DOWN)) << 5;
 	buf |= (!!(keys & KEY_Y)) << 7;
 	buf |= (!!(keys & KEY_A)) << 9;
 	buf |= (!!(keys & KEY_B)) << 11;
@@ -203,9 +205,6 @@ play(uint32_t buf)
 void
 handle_ui(void)
 {
-	if (false && !(keys & (KEY_SELECT | KEY_START)))
-		return;
-
 	static char cursor = 0;
 
 	// 8x8 font -> 2^3
@@ -223,6 +222,7 @@ handle_ui(void)
 
 	iprintf("\x1b[%d;%df>", y + cursor, x);
 
+	draw_menu();
 	draw_scale();
 }
 
@@ -235,8 +235,6 @@ draw_menu(void)
 
 	for (int i = 0; i < scales_len; i++)
 		iprintf("\x1b[%d;%df%s", y + i, x, scale_names[i]);
-
-	iprintf("\x1b[%d;%df>", y, x >> 1);
 }
 
 #define draw_lk(x, y, c) \
